@@ -1,0 +1,97 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Default Deny Catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // --- Entity Validations ---
+    function isValidBlog(data) {
+      return data.keys().hasAll(['title', 'content', 'category', 'featuredImageUrl', 'publishDate', 'authorId', 'createdAt', 'updatedAt'])
+        && data.keys().size() == 8
+        && data.title is string && data.title.size() >= 5 && data.title.size() <= 200
+        && data.content is string && data.content.size() >= 20 && data.content.size() <= 50000
+        && data.category is string && data.category.size() >= 2 && data.category.size() <= 50
+        && data.featuredImageUrl is string && data.featuredImageUrl.size() <= 1000
+        && data.publishDate is timestamp
+        && data.authorId == request.auth.uid
+        && data.createdAt == request.time
+        && data.updatedAt == request.time;
+    }
+
+    // --- Matches ---
+
+    // Admins Collection
+    match /admins/{userId} {
+      allow get: if isSignedIn() && (request.auth.uid == userId);
+      allow create: if isSignedIn() 
+        && request.auth.uid == userId 
+        && request.auth.token.email == "trantrungthanh.digital2021@gmail.com"
+        && request.auth.token.email_verified == true;
+      // Note: Only the master admin can bootstrap themselves. 
+      // Further admins should be added via the Firebase Console or an existing admin.
+    }
+
+    // Blogs Collection
+    match /blogs/{blogId} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Rooms, Services, Offers, Reviews, Gallery, Settings
+    match /rooms/{roomId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /services/{serviceId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /offers/{offerId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /reviews/{reviewId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /gallery/{imageId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /settings/{settingId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /inquiries/{inquiryId} {
+      allow create: if true; // Public submission
+      allow read, write: if isAdmin(); // Shared admin access
+    }
+  }
+}

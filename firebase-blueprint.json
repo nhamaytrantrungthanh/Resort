@@ -1,0 +1,98 @@
+{
+  "entities": {
+    "blog": {
+      "title": "Blog Post",
+      "description": "A blog post representing news or updates from the resort.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "category": { "type": "string" },
+        "featuredImageUrl": { "type": "string" },
+        "publishDate": { "type": "string", "format": "date-time" },
+        "authorId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "content", "category", "featuredImageUrl", "publishDate", "authorId"]
+    },
+    "hero": {
+      "title": "Hero Section",
+      "type": "object",
+      "properties": {
+        "subtitle": { "type": "string" },
+        "titleLine1": { "type": "string" },
+        "titleLine2": { "type": "string" },
+        "videoUrl": { "type": "string" },
+        "buttonText": { "type": "string" }
+      }
+    },
+    "room": {
+      "title": "Accommodation Room",
+      "type": "object",
+      "properties": {
+        "category": { "type": "string" },
+        "title": { "type": "string" },
+        "desc": { "type": "string" },
+        "price": { "type": "string" },
+        "img": { "type": "string" },
+        "order": { "type": "number" }
+      }
+    },
+    "service": {
+      "title": "Resort Service/Experience",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "desc": { "type": "string" },
+        "iconName": { "type": "string" },
+        "order": { "type": "number" }
+      }
+    },
+    "offer": {
+      "title": "Special Offer",
+      "type": "object",
+      "properties": {
+        "tag": { "type": "string" },
+        "title": { "type": "string" },
+        "desc": { "type": "string" },
+        "img": { "type": "string" },
+        "order": { "type": "number" }
+      }
+    },
+    "review": {
+      "title": "Guest Review",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "city": { "type": "string" },
+        "quote": { "type": "string" },
+        "avatar": { "type": "string" },
+        "order": { "type": "number" }
+      }
+    },
+    "inquiry": {
+      "title": "Contact Inquiry",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "message": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["new", "read", "replied"] }
+      }
+    }
+  },
+  "firestore": {
+    "/blogs/{blogId}": { "schema": "blog" },
+    "/rooms/{roomId}": { "schema": "room" },
+    "/services/{serviceId}": { "schema": "service" },
+    "/offers/{offerId}": { "schema": "offer" },
+    "/reviews/{reviewId}": { "schema": "review" },
+    "/inquiries/{inquiryId}": { "schema": "inquiry" },
+    "/settings/hero": { "schema": "hero" },
+    "/gallery/{imageId}": { "schema": "object", "description": "Gallery images" }
+  }
+}
